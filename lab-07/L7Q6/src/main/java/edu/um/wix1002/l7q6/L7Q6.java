@@ -1,0 +1,75 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ */
+
+package edu.um.wix1002.l7q6;
+
+/**
+ *
+ * @author HP
+ */
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
+public class L7Q6 {
+
+    public static void main(String[] args) {
+        String[] ids = new String[100];
+        String[] names = new String[100];
+        double[] prices = new double[100];
+        int count = 0;
+        
+        try{
+            BufferedReader inputStream = new BufferedReader(new FileReader("product.txt"));
+            String line;
+            
+            while((line = inputStream.readLine()) != null && count < ids.length){
+                String[] parts = line.split(",");
+                ids[count] = parts[0];
+                names[count] = parts[1];
+                prices[count] = Double.parseDouble(parts[2]);
+                count++;
+            }
+            
+            inputStream.close();
+            
+        }catch(IOException e){
+            System.out.println("problem with file found: " + e);
+        }
+        
+        try{
+            BufferedReader inputStream = new BufferedReader(new FileReader("order.txt"));
+            System.out.printf("%-10s %-22s %8s %13s %10s%n", "ProductID", "ProductName", "Quantity", "PricePerUnit", "Total");
+            String line;
+            
+            while((line = inputStream.readLine()) != null){
+                String[] parts = line.split(",");
+                String productId = parts[1];
+                int quantity = Integer.parseInt(parts[2]);
+                int index = -1;
+                
+                for (int i = 0; i < count && index == -1; i++) {
+                    if (ids[i].equals(productId)) {
+                        index = i;
+                    }
+                }
+                
+                if (index == -1) {
+                    System.out.println(parts[0] + ": product " + productId + " is not in product.txt");
+                } else {
+                    System.out.printf("%-10s %-22s %8d %13.2f %10.2f%n", productId, names[index],
+                            quantity, prices[index], quantity * prices[index]);
+                }
+            }
+            
+            inputStream.close();
+            
+        }catch(IOException e ){
+            System.out.println("Problem with file found: " + e);
+        }
+        
+        
+    }
+}
